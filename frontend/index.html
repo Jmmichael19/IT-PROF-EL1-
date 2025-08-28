@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add User</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+  <h1>Add User</h1>
+  
+  <form id="userForm">
+    <input type="text" id="name" placeholder="Enter name" required />
+    <input type="email" id="email" placeholder="Enter email" required />
+    <button type="submit">Add User</button>
+  </form>
+
+  <h2>All Users</h2>
+  <ul id="userList"></ul>
+
+  <script>
+    const form = document.getElementById("userForm");
+    const userList = document.getElementById("userList");
+
+    // Fetch and display all users
+    function loadUsers() {
+      axios.get("http://localhost:3000/api/users")
+        .then(response => {
+          userList.innerHTML = "";
+          response.data.forEach(user => {
+            const li = document.createElement("li");
+            li.textContent = `${user.name} (${user.email})`;
+            userList.appendChild(li);
+          });
+        })
+        .catch(error => console.error(error));
+    }
+
+    // Handle form submit
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+
+      axios.post("http://localhost:3000/api/users", { name, email })
+        .then(response => {
+          alert(response.data.message);
+          form.reset();
+          loadUsers(); // refresh list
+        })
+        .catch(error => {
+          console.error(error);
+          alert("Error adding user");
+        });
+    });
+
+    // Load users on page load
+    loadUsers();
+  </script>
+</body>
+</html>
